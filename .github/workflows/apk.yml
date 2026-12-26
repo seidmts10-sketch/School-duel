@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -72,7 +74,9 @@ jobs:
           }
           X
       - run: gradle -p android assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shkolnaya-duel-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk duel.apk
+          gh release create "v${{ github.run_number }}" duel.apk --title "Школьная дуэль ${{ github.run_number }}" --notes "APK"
